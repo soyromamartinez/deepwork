@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trabajo Profundo · Performance Education</title>
+
+  <style>
+    :root {
+      --ink: #111111;
+      --soft-ink: rgba(17, 17, 17, 0.68);
+      --muted: rgba(17, 17, 17, 0.48);
+      --paper: #f7f4ee;
+      --white: #ffffff;
+      --mist: rgba(255, 255, 255, 0.72);
+      --line: rgba(17, 17, 17, 0.10);
+      --deep: #05070c;
+      --forest: #162019;
+      --moss: #52624c;
+      --stone: #d8d2c4;
+      --gold: #b79a5b;
+      --radius: 2px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--paper);
+    }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      height: 74px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 44px;
+      color: var(--white);
+      mix-blend-mode: normal;
+      background: linear-gradient(180deg, rgba(0,0,0,0.42), transparent);
+    }
+
+    .nav a {
+      color: inherit;
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      opacity: 0.88;
+    }
+
+    .nav-left, .nav-right {
+      display: flex;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .nav-right { justify-content: flex-end; }
+
+    .brand {
+      font-family: Didot, Bodoni 72, 'Bodoni 72 Smallcaps', 'Times New Roman', serif;
+      font-size: clamp(34px, 4.8vw, 78px);
+      letter-spacing: 0.06em;
+      font-weight: 400;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      min-height: 92vh;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--deep);
+      overflow: hidden;
+    }
+
+    .hero-panel {
+      position: relative;
+      min-height: 92vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0 38px 82px;
+      color: var(--white);
+      isolation: isolate;
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.02);
+      filter: saturate(0.78) contrast(0.92) brightness(0.74);
+    }
+
+    .hero-panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,0.15), rgba(0,0,0,0.54)),
+        radial-gradient(circle at 50% 74%, rgba(255,255,255,0.10), transparent 38%);
+    }
+
+    .panel-deep::before {
+      background-image:
+        linear-gradient(120deg, rgba(7,11,12,0.24), rgba(7,11,12,0.5)),
+        url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?q=80&w=1600&auto=format&fit=crop');
+    }
+
+    .panel-shallow::before {
+      background-image:
+        linear-gradient(120deg, rgba(7,11,12,0.2), rgba(7,11,12,0.58)),
+        url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1600&auto=format&fit=crop');
+    }
+
+    .hero-copy {
+      text-align: center;
+      max-width: 440px;
+      animation: rise 900ms ease both;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0.78;
+    }
+
+    .hero-copy h1, .hero-copy h2 {
+      font-family: Didot, Bodoni 72, 'Times New Roman', serif;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 0.96;
+      margin: 0;
+    }
+
+    .hero-copy h1 { font-size: clamp(46px, 6vw, 98px); }
+    .hero-copy h2 { font-size: clamp(32px, 3.6vw, 58px); }
+
+    .hero-copy p {
+      margin: 18px auto 0;
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 360px;
+      color: rgba(255,255,255,0.78);
+      font-weight: 300;
+    }
+
+    .discover {
+      display: inline-block;
+      margin-top: 22px;
+      color: var(--white);
+      text-decoration: none;
+      font-size: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.68);
+      padding-bottom: 3px;
+    }
+
+    .center-logo {
+      position: absolute;
+      z-index: 5;
+      top: 118px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--white);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .center-logo .brand { text-shadow: 0 12px 50px rgba(0,0,0,0.22); }
+    .center-logo span {
+      display: block;
+      margin-top: 12px;
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      opacity: 0.68;
+    }
+
+    .intro {
+      padding: 88px 44px 74px;
+      background: var(--paper);
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 70px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-label {
+      font-family: Didot, Bodoni 72, 'Times New Roman', serif;
+      font-size: 25px;
+      line-height: 1.1;
+      font-weight: 400;
+      color: var(--ink);
+    }
+
+    .intro-text {
+      max-width: 820px;
+    }
+
+    .intro-text h2 {
+      font-family: Didot, Bodoni 72, 'Times New Roman', serif;
+      font-size: clamp(38px, 5vw, 82px);
+      line-height: 0.98;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      margin: 0 0 28px;
+    }
+
+    .intro-text p {
+      font-size: 18px;
+      line-height: 1.75;
+      color: var(--soft-ink);
+      max-width: 760px;
+      margin: 0;
+    }
+
+    .principles {
+      background: var(--white);
+      padding: 18px 0 0;
+    }
+
+    .split-feature {
+      min-height: 620px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .feature-image {
+      position: relative;
+      background: var(--forest);
+      overflow: hidden;
+      min-height: 620px;
+    }
+
+    .feature-image::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: saturate(0.72) contrast(0.9) brightness(0.8);
+      transform: scale(1.03);
+    }
+
+    .image-ritual::before {
+      background-image: url('https://images.unsplash.com/photo-1516321497487-e288fb19713f?q=80&w=1600&auto=format&fit=crop');
+    }
+
+    .image-boredom::before {
+      background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=1600&auto=format&fit=crop');
+    }
+
+    .image-tech::before {
+      background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1600&auto=format&fit=crop');
+    }
+
+    .image-mastery::before {
+      background-image: url('https://images.unsplash.com/photo-1455390582262-044cdead277a?q=80&w=1600&auto=format&fit=crop');
+    }
+
+    .feature-image::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.4));
+    }
+
+    .feature-content {
+      padding: 76px 74px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--white);
+    }
+
+    .feature-content.dark {
+      background: #101410;
+      color: var(--white);
+    }
+
+    .number {
+      font-family: Didot, Bodoni 72, 'Times New Roman', serif;
+      font-size: 18px;
+      color: var(--gold);
+      margin-bottom: 32px;
+    }
+
+    .feature-content h3 {
+      font-family: Didot, Bodoni 72, 'Times New Roman', serif;
+      font-size: clamp(36px, 4.2vw, 68px);
+      line-height: 0.98;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      margin: 0 0 26px;
+    }
+
+    .feature-content p {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--soft-ink);
+      max-width: 520px;
+      margin: 0 0 28px;
+    }
+
+    .feature-content.dark p { color: rgba(255,255,255,0.72); }
+
+    .minimal-list {
+      display: grid;
+      gap: 14px;
+      max-width: 520px;
+    }
+
+    .minimal-item {
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 86px 1fr;
+      gap: 20px;
+      align-items: baseline;
+    }
+
+    .feature-content.dark .minimal-item { border-top-color: rgba(255,255,255,0.13); }
+
+    .minimal-item strong {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+
+    .minimal-item span {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--soft-ink);
+    }
+
+    .feature-content.dark .minimal-item span { color: rgba(255,255,255,0.72); }
+
+    .quote-section {
+      min-height: 560px;
+      background:
+        linear-gradient(180deg, rgba(5,7,12,0.22), rgba(5,7,12,0.72)),
+        url('https://images.unsplash.com/photo-1497032628192-86f99bcd76bc?q=80&w=1900&auto=format&fit=crop') center/cover;
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      padding: 90px 44px;
+      text-align: center;
+    }
+
+    .quote-section blockquote {
+      margin: 0;
+      max-width: 920px;
+      font-family: Didot, Bodoni 72, 'Times New Roman', serif;
+      font-size: clamp(42px, 5vw, 86px);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+      font-weight: 400;
+    }
+
+    .quote-section p {
+      margin: 28px auto 0;
+      max-width: 640px;
+      color: rgba(255,255,255,0.74);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .footer {
+      background: var(--white);
+      padding: 44px;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr 1fr 1fr;
+      gap: 48px;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer h4 {
+      font-family: Didot, Bodoni 72, 'Times New Roman', serif;
+      font-size: 21px;
+      font-weight: 400;
+      margin: 0 0 22px;
+    }
+
+    .footer p, .footer a {
+      display: block;
+      color: var(--soft-ink);
+      text-decoration: none;
+      font-size: 12px;
+      line-height: 1.8;
+      margin: 0 0 8px;
+    }
+
+    .email-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      max-width: 360px;
+    }
+
+    .email-row input {
+      flex: 1;
+      border: 1px solid var(--line);
+      background: var(--white);
+      padding: 13px 14px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .email-row button {
+      border: none;
+      background: #1b1d1f;
+      color: var(--white);
+      padding: 0 24px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .nav {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        padding: 0 20px;
+      }
+      .nav-left, .nav-right { display: none; }
+      .hero, .split-feature, .intro, .footer {
+        grid-template-columns: 1fr;
+      }
+      .center-logo { top: 92px; }
+      .hero-panel { min-height: 58vh; padding-bottom: 62px; }
+      .intro { padding: 70px 26px; gap: 28px; }
+      .feature-content { padding: 62px 30px; }
+      .feature-image { min-height: 420px; }
+      .split-feature { min-height: auto; }
+      .quote-section { min-height: 480px; padding: 74px 26px; }
+      .footer { padding: 38px 26px; gap: 26px; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <nav class="nav">
+      <div class="nav-left">
+        <a href="#profundidad">Profundidad</a>
+        <a href="#principios">Principios</a>
+      </div>
+      <div class="brand">FOCUS</div>
+      <div class="nav-right">
+        <a href="#metodo">Método</a>
+        <a href="#cierre">Performance Education</a>
+      </div>
+    </nav>
+
+    <section class="hero" id="profundidad">
+      <div class="center-logo">
+        <div class="brand">DEEP WORK</div>
+        <span>Excelencia en la economía del conocimiento</span>
+      </div>
+
+      <article class="hero-panel panel-deep">
+        <div class="hero-copy">
+          <div class="eyebrow">Concentración · Maestría</div>
+          <h1>Trabajo Profundo</h1>
+          <p>Actividad cognitiva exigente, realizada sin distracción, que empuja tus capacidades al límite.</p>
+          <a class="discover" href="#principios">Descubrir</a>
+        </div>
+      </article>
+
+      <article class="hero-panel panel-shallow">
+        <div class="hero-copy">
+          <div class="eyebrow">Ruido · Fragmentación</div>
+          <h2>Trabajo Superficial</h2>
+          <p>Logística, notificaciones y tareas reactivas que dan sensación de avance, pero consumen atención.</p>
+          <a class="discover" href="#metodo">Reordenar</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="intro">
+      <div class="section-label">Una filosofía de enfoque para producir mejor.</div>
+      <div class="intro-text">
+        <h2>No necesitas más horas. Necesitas mayor profundidad.</h2>
+        <p>
+          En un mundo diseñado para interrumpirte, la capacidad de sostener atención intensa se vuelve una ventaja competitiva. El objetivo no es vivir ocupado, sino proteger bloques de pensamiento donde puedas aprender cosas difíciles, crear valor real y desarrollar maestría.
+        </p>
+      </div>
+    </section>
+
+    <section class="principles" id="principios">
+      <article class="split-feature">
+        <div class="feature-image image-ritual"></div>
+        <div class="feature-content">
+          <div class="number">01 · Ritualización</div>
+          <h3>Diseña el momento antes de exigir concentración.</h3>
+          <p>
+            El trabajo profundo no aparece por accidente. Requiere un lugar, un horario y una forma clara de comenzar. El ritual reduce decisiones pequeñas y libera energía mental.
+          </p>
+          <div class="minimal-list">
+            <div class="minimal-item"><strong>Lugar</strong><span>Un espacio que comunique enfoque, aunque sea una mesa específica.</span></div>
+            <div class="minimal-item"><strong>Horario</strong><span>Bloques protegidos donde no negocias con notificaciones.</span></div>
+            <div class="minimal-item"><strong>Límite</strong><span>Define qué sí entra y qué queda fuera durante la sesión.</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-feature">
+        <div class="feature-content dark">
+          <div class="number">02 · Aburrimiento</div>
+          <h3>Entrena a tu mente para no escapar de cada pausa.</h3>
+          <p>
+            Si cada silencio se llena con el teléfono, el cerebro aprende dispersión. Tolerar aburrimiento es una práctica de rehabilitación atencional.
+          </p>
+          <div class="minimal-list">
+            <div class="minimal-item"><strong>Pausa</strong><span>No revises el celular en cada fila, espera o transición.</span></div>
+            <div class="minimal-item"><strong>Caminar</strong><span>Usa caminatas para pensar en un solo problema profesional.</span></div>
+            <div class="minimal-item"><strong>Atención</strong><span>La concentración funciona como músculo: se entrena con repetición.</span></div>
+          </div>
+        </div>
+        <div class="feature-image image-boredom"></div>
+      </article>
+
+      <article class="split-feature" id="metodo">
+        <div class="feature-image image-tech"></div>
+        <div class="feature-content">
+          <div class="number">03 · Criterio de artesano</div>
+          <h3>No toda herramienta útil merece tu atención.</h3>
+          <p>
+            Una red, aplicación o plataforma debe superar una prueba simple: ¿aporta de forma significativa a tus objetivos principales o solo parece productiva?
+          </p>
+          <div class="minimal-list">
+            <div class="minimal-item"><strong>Audita</strong><span>Durante 7 días elimina herramientas que fragmentan tu foco.</span></div>
+            <div class="minimal-item"><strong>Evalúa</strong><span>Regresa solo aquello que mejore claramente tu trabajo o tu vida.</span></div>
+            <div class="minimal-item"><strong>Protege</strong><span>Tu atención es un recurso estratégico, no un espacio público.</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="split-feature">
+        <div class="feature-content dark">
+          <div class="number">04 · Drenar lo superficial</div>
+          <h3>Lo urgente no debe devorar lo importante.</h3>
+          <p>
+            El trabajo superficial es necesario, pero no debe dirigir tu día. Agrupa correos, reuniones y pendientes para que no ocupen el espacio creativo.
+          </p>
+          <div class="minimal-list">
+            <div class="minimal-item"><strong>Bloques</strong><span>Asigna cada parte del día a una tarea concreta.</span></div>
+            <div class="minimal-item"><strong>No</strong><span>Rechaza compromisos que disfrazan ocupación como progreso.</span></div>
+            <div class="minimal-item"><strong>Cierre</strong><span>Termina el día con una revisión breve para permitir descanso real.</span></div>
+          </div>
+        </div>
+        <div class="feature-image image-mastery"></div>
+      </article>
+    </section>
+
+    <section class="quote-section" id="cierre">
+      <div>
+        <blockquote>La profundidad no es un truco de productividad. Es una forma de vivir y crear.</blockquote>
+        <p>
+          Elegir concentración en una cultura de distracción es una rebelión silenciosa: menos reacción, más maestría; menos ruido, más obra.
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        <h4>Recibe ideas para trabajar mejor</h4>
+        <p>Notas breves sobre aprendizaje, enfoque, nutrición aplicada, IA y rendimiento cognitivo.</p>
+        <div class="email-row">
+          <input type="email" placeholder="* E-mail" />
+          <button>Validar</button>
+        </div>
+      </div>
+
+      <div>
+        <h4>Principios</h4>
+        <a href="#">Trabajo profundo</a>
+        <a href="#">Atención</a>
+        <a href="#">Maestría</a>
+      </div>
+
+      <div>
+        <h4>Método</h4>
+        <a href="#">Time blocking</a>
+        <a href="#">Ritual de cierre</a>
+        <a href="#">Auditoría digital</a>
+      </div>
+
+      <div>
+        <h4>Performance</h4>
+        <a href="#">Educación</a>
+        <a href="#">Nutrición aplicada</a>
+        <a href="#">Productividad profunda</a>
+      </div>
+
+      <div>
+        <h4>Legal</h4>
+        <a href="#">Privacidad</a>
+        <a href="#">Términos</a>
+        <a href="#">Contacto</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
